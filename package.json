@@ -122,6 +122,7 @@
     "cli": "node out/svg-sketch-cli.js",
     "serve": "node out/svg-sketch-cli.js serve",
     "test:e2e": "npx playwright test",
+    "test:e2e:vscode": "playwright test --config playwright.vscode.config.ts",
     "package:vsix": "npm run build && npx @vscode/vsce package --out release/"
   },
   "devDependencies": {
@@ -131,6 +132,7 @@
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
     "@vscode/vsce": "^3.7.1",
+    "@vscode/test-electron": "^2.5.2",
     "esbuild": "^0.20.0",
     "eslint": "^8.56.0",
     "typescript": "^5.3.0",

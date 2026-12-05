@@ -1,5 +1,8 @@
 node_modules/
 out/
 dist/
+.vscode-test/
+vscode-playwright-report/
+vscode-test-results/
 *.vsix
 !release/*.vsix

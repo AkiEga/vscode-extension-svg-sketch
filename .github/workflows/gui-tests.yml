@@ -1,0 +1,71 @@
+name: VS Code GUI tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gui:
+    name: VS Code GUI (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build extension
+        run: npm run build
+      - name: Test VS Code GUI (Windows)
+        if: runner.os == 'Windows'
+        id: windows
+        run: npm run test:e2e:vscode
+      - name: Test VS Code GUI (Linux)
+        if: runner.os == 'Linux'
+        id: linux
+        run: xvfb-run -a npm run test:e2e:vscode
+      - name: Upload GUI report
+        if: always()
+        id: report
+        uses: actions/upload-artifact@v4
+        with:
+          name: vscode-gui-${{ matrix.os }}-${{ github.run_attempt }}
+          path: |
+            vscode-playwright-report/
+            vscode-test-results/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Summarize GUI results
+        if: always()
+        shell: bash
+        env:
+          WINDOWS_RESULT: ${{ steps.windows.outcome }}
+          LINUX_RESULT: ${{ steps.linux.outcome }}
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+          RUNNER_OS_NAME: ${{ runner.os }}
+        run: |
+          result="$WINDOWS_RESULT"
+          if [ "$RUNNER_OS_NAME" = "Linux" ]; then result="$LINUX_RESULT"; fi
+          {
+            echo "## VS Code GUI: $RUNNER_OS_NAME"
+            echo "Test step: **${result:-not run}**"
+            if [ -n "$REPORT_URL" ]; then
+              echo "[Download the Playwright HTML report and screenshots]($REPORT_URL)"
+            else
+              echo "No report artifact was uploaded; inspect the job logs."
+            fi
+            echo "Artifacts require GitHub sign-in and repository access, and expire after 14 days."
+          } >> "$GITHUB_STEP_SUMMARY"
