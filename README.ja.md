@@ -73,6 +73,22 @@ node esbuild.mjs --production
 npx vitest run
 ```
 
+既存の `npm run test:e2e` は単独の Web エディタを対象とし、VS Code 拡張機能は対象外です。
+拡張機能の GUI テストはビルド後に `npm run test:e2e:vscode` を実行します。
+VS Code 1.96.4 をダウンロードし、Playwright で実際の拡張機能を操作します。
+Linux ではディスプレイが必要です（例: `xvfb-run -a npm run test:e2e:vscode`）。
+`VSCODE_EXECUTABLE_PATH` で既存の VS Code 実行ファイルも指定できます。
+使い捨ての GitHub ホスト Linux ランナーでは、ダウンロードされた VS Code の
+サンドボックスヘルパーが未設定のため `VSCODE_DISABLE_SANDBOX=1` を指定します。
+この設定はテストプロセスの Electron サンドボックスを無効にするため、
+共有環境や信頼できないローカル環境では使用しないでください。
+
+PR の **VS Code GUI tests** チェックは Windows と Linux で個別に実行されます。
+各チェックのジョブサマリーから成果物をダウンロードすると、Playwright の HTML レポートと
+スクリーンショット（取得可能な場合は失敗時も）を確認できます。成果物は 14 日で期限切れになり、
+GitHub へのサインインとリポジトリへのアクセス権が必要です。画像は PR に直接埋め込まれません。
+テスト開始前のセットアップ失敗時はジョブログを確認してください。
+
 ## License
 
 MIT

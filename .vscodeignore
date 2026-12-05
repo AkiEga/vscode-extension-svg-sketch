@@ -18,13 +18,17 @@ esbuild.mjs
 .eslintrc.json
 vitest.config.ts
 playwright.config.ts
+playwright.vscode.config.ts
 
 # テスト
 test/**
 e2e/**
+e2e-vscode/**
 test-workspace/**
 test-results/**
 playwright-report/**
+vscode-test-results/**
+vscode-playwright-report/**
 
 # リリース成果物 (拡張機能パッケージ自体には含めない)
 release/**
