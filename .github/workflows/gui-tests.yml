@@ -36,6 +36,8 @@ jobs:
       - name: Test VS Code GUI (Linux)
         if: runner.os == 'Linux'
         id: linux
+        env:
+          VSCODE_DISABLE_SANDBOX: '1'
         run: xvfb-run -a npm run test:e2e:vscode
       - name: Upload GUI report
         if: always()

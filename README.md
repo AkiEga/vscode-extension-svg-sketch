@@ -91,6 +91,10 @@ For the extension GUI, build first and run `npm run test:e2e:vscode`. It downloa
 VS Code 1.96.4 and drives the real extension through Playwright; Linux requires
 a display (for example `xvfb-run -a npm run test:e2e:vscode`).
 Set `VSCODE_EXECUTABLE_PATH` to use an existing VS Code executable instead.
+On the disposable GitHub-hosted Linux runner, the workflow sets
+`VSCODE_DISABLE_SANDBOX=1` because the downloaded VS Code sandbox helper is not
+configured. This disables Electron's sandbox for the test process; do not use
+this setting on a shared or otherwise untrusted local environment.
 
 On pull requests, the **VS Code GUI tests** checks run separately on Windows and
 Linux. Open each check's job summary and download its artifact to view the

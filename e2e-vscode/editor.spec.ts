@@ -39,6 +39,7 @@ test("draw, save, undo, redo and reopen an SVG in VS Code", async ({}, testInfo)
     "--disable-workspace-trust",
     "--disable-updates",
     "--disable-gpu",
+    ...(process.platform === "linux" && process.env.VSCODE_DISABLE_SANDBOX === "1" ? ["--no-sandbox"] : []),
   ], { stdio: ["ignore", "pipe", "pipe"] });
 
   let log = "";
@@ -51,7 +52,9 @@ test("draw, save, undo, redo and reopen an SVG in VS Code", async ({}, testInfo)
   try {
     await expect.poll(async () => {
       if (launchError) throw launchError;
-      if (child.exitCode !== null) throw new Error(`VS Code exited (${child.exitCode}): ${log}`);
+      if (child.exitCode !== null || child.signalCode !== null) {
+        throw new Error(`VS Code exited (code: ${child.exitCode}, signal: ${child.signalCode}): ${log}`);
+      }
       try {
         const response = await fetch(`http://127.0.0.1:${port}/json/version`);
         return response.ok;
@@ -142,7 +145,7 @@ test("draw, save, undo, redo and reopen an SVG in VS Code", async ({}, testInfo)
   } finally {
     await testInfo.attach("VS Code log", { body: Buffer.from(log), contentType: "text/plain" });
     await browser?.close();
-    if (child.pid && child.exitCode === null) {
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
       if (process.platform === "win32") {
         spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
       } else {
